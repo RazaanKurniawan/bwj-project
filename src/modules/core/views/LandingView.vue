@@ -395,8 +395,7 @@ onUnmounted(() => { if (interval) clearInterval(interval) })
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-.landing { font-family: 'Inter', sans-serif; color: #0f172a; background: #fff; }
+.landing { font-family: var(--font-sans); color: var(--c-ink); background: var(--c-surface); }
 
 /* Nav */
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.06); }

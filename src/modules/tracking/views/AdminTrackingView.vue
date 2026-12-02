@@ -5,6 +5,8 @@ import { supabase } from "../../core/supabaseClient";
 import { fetchDrivers } from "../../auth/services/profileService";
 import type { Profile } from "../../auth/types";
 import OrderMap from "../../orders/components/OrderMap.vue";
+import OrderStatusBadge from "../../orders/components/OrderStatusBadge.vue";
+import { formatDateTime as formatDate } from "../../shared/utils/format";
 
 interface ActiveDriver {
   driver: Profile;
@@ -67,16 +69,6 @@ const loadActiveDrivers = async () => {
   }
 };
 
-const formatDate = (v: string | null) => v ? new Date(v).toLocaleString() : "-";
-
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "dikirim": return { bg: "#dbeafe", color: "#1d4ed8", label: "DIKIRIM" };
-    case "diproses": return { bg: "#fef3c7", color: "#d97706", label: "DIPROSES" };
-    default: return { bg: "#e2e8f0", color: "#475569", label: status.toUpperCase() };
-  }
-};
-
 const toggleMap = (driverId: string) => {
   activeMapDriverId.value = activeMapDriverId.value === driverId ? null : driverId;
 };
@@ -103,19 +95,21 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="tracking-page">
-    <header class="section-header">
+  <div class="page">
+    <header class="page-header">
       <div>
         <h2>Lacak Supir</h2>
         <p>Pantau supir yang sedang menjalankan pengiriman secara real-time.</p>
       </div>
-      <button class="btn-refresh" @click="loadActiveDrivers" :disabled="loading">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" />
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-        </svg>
-        Refresh
-      </button>
+      <div class="page-header-actions">
+        <button class="btn-refresh" @click="loadActiveDrivers" :disabled="loading">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+          Refresh
+        </button>
+      </div>
     </header>
 
     <p v-if="loading" class="info">Memuat data supir aktif...</p>
@@ -154,10 +148,7 @@ onUnmounted(() => {
             <div v-for="order in entry.orders" :key="order.id" class="order-item">
               <div class="order-item-header">
                 <span class="customer-name">{{ order.customer_name }}</span>
-                <span
-                  class="status-chip"
-                  :style="{ background: getStatusColor(order.status).bg, color: getStatusColor(order.status).color }"
-                >{{ getStatusColor(order.status).label }}</span>
+                <OrderStatusBadge :status="order.status" />
               </div>
               <div class="order-item-details">
                 <div class="detail-row">
@@ -186,11 +177,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.tracking-page { display: grid; gap: 20px; }
-.section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-.section-header h2 { margin: 0; font-size: 22px; }
-.section-header p { margin: 6px 0 0; color: #64748b; }
-.info { color: #64748b; }
+.info { color: var(--c-text-soft); }
 .error { color: #dc2626; background: #fef2f2; padding: 12px 16px; border-radius: 8px; font-weight: 500; }
 
 .btn-refresh { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font-weight: 600; font-size: 13px; cursor: pointer; transition: all .2s; }
@@ -220,11 +207,10 @@ onUnmounted(() => {
 .order-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
 .order-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .customer-name { font-weight: 600; color: #0f172a; font-size: 14px; }
-.status-chip { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
 .order-item-details { display: flex; flex-direction: column; gap: 6px; }
 .detail-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #475569; }
 .detail-row svg { flex-shrink: 0; margin-top: 1px; }
-.gps-coord { font-family: monospace; font-size: 12px; color: #64748b; }
+.gps-coord { font-family: var(--font-mono); font-size: 12px; color: var(--c-text-soft); }
 .btn-map { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; font-weight: 600; font-size: 12px; cursor: pointer; transition: all .2s; }
 .btn-map:hover { background: #f1f5f9; border-color: #94a3b8; }
 
@@ -235,9 +221,6 @@ onUnmounted(() => {
 }
 
 @media (max-width: 768px) {
-  .tracking-page { gap: 14px; }
-  .section-header { flex-direction: column; align-items: flex-start; }
-  .section-header h2 { font-size: 20px; }
   .btn-refresh { width: 100%; justify-content: center; }
   .driver-grid { grid-template-columns: 1fr; }
   .driver-card { padding: 16px; }

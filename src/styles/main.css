@@ -1,0 +1,409 @@
+/* ============================================================
+   BWJ design tokens & base styles
+   Single source of truth for colour, radius, shadow and spacing.
+   Component <style scoped> blocks should reference these tokens
+   instead of hard-coding hex values.
+   ============================================================ */
+
+:root {
+  /* Neutrals (slate scale, matches the palette already in use) */
+  --c-ink: #0f172a;
+  --c-ink-soft: #1e293b;
+  --c-ink-muted: #334155;
+  --c-text: #475569;
+  --c-text-soft: #64748b;
+  --c-text-faint: #94a3b8;
+  --c-border: #e2e8f0;
+  --c-border-strong: #cbd5e1;
+  --c-surface: #ffffff;
+  --c-surface-muted: #f8fafc;
+  --c-surface-sunken: #f1f5f9;
+
+  /* Accent */
+  --c-accent: #0ea5e9;
+  --c-accent-dark: #0284c7;
+  --c-accent-soft: #e0f2fe;
+
+  /* Semantic */
+  --c-success: #16a34a;
+  --c-success-soft: #dcfce7;
+  --c-warning: #d97706;
+  --c-warning-soft: #fef3c7;
+  --c-danger: #dc2626;
+  --c-danger-soft: #fee2e2;
+  --c-info: #1d4ed8;
+  --c-info-soft: #dbeafe;
+
+  /* Radius scale */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.08);
+  --shadow-xl: 0 20px 40px rgba(15, 23, 42, 0.12);
+
+  /* Typography */
+  --font-sans:
+    "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  /* Layout */
+  --page-max: 1200px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-surface-sunken);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+/* Form controls should never fall back to a different typeface. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Consistent keyboard focus ring everywhere; pointer clicks stay clean. */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--c-accent-soft);
+  color: var(--c-ink);
+}
+
+/* Slim, unobtrusive scrollbars on overflow containers. */
+.table-responsive,
+.sidebar-nav,
+.modal-content {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-border-strong) transparent;
+}
+
+.table-responsive::-webkit-scrollbar,
+.sidebar-nav::-webkit-scrollbar,
+.modal-content::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb,
+.sidebar-nav::-webkit-scrollbar-thumb,
+.modal-content::-webkit-scrollbar-thumb {
+  background: var(--c-border-strong);
+  border-radius: var(--r-pill);
+}
+
+/* ============================================================
+   Shared page-level primitives
+   Used by every authenticated view so headers, page width and
+   vertical rhythm stay identical across modules.
+   ============================================================ */
+
+/* Standard page column: max width + consistent gap between blocks. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+
+/* Title + description on the left, actions on the right. */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-header h1,
+.page-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  color: var(--c-text-soft);
+  font-size: 14px;
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Card container shared by dashboards and tables. */
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-lg);
+}
+
+/* ============================================================
+   Shared table primitives
+   Previously copy-pasted into AdminUsersView, AdminOrdersView and
+   CustomerDashboard with small drifts; now defined once.
+   ============================================================ */
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.data-table th {
+  background: var(--c-surface);
+  color: var(--c-ink-soft);
+  font-weight: 700;
+  padding: 16px;
+  border-bottom: 2px solid var(--c-surface-sunken);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--c-surface-sunken);
+  color: var(--c-ink-muted);
+  vertical-align: middle;
+  background: var(--c-surface);
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tr:hover td {
+  background: var(--c-surface-muted);
+}
+
+.filter-row th {
+  padding: 8px 16px;
+  border-bottom: 2px solid var(--c-surface-sunken);
+}
+
+.filter-row input,
+.filter-select {
+  width: 100%;
+  min-width: 140px;
+  padding: 8px 12px;
+  font-size: 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.filter-row input:focus,
+.filter-select:focus {
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+.cell-bold {
+  font-weight: 600;
+  color: var(--c-info);
+}
+
+.cell-muted {
+  color: var(--c-text-soft);
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-date {
+  color: var(--c-text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.cell-price {
+  color: var(--c-success);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.empty-table-cell {
+  text-align: center;
+  padding: 48px 16px !important;
+  color: var(--c-text-soft);
+  font-style: italic;
+  background: var(--c-surface) !important;
+}
+
+/* ============================================================
+   Shared pagination
+   ============================================================ */
+
+.pagination-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  font-size: 13px;
+  color: var(--c-text-soft);
+  border-top: 1px solid var(--c-surface-sunken);
+  margin-top: 8px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-page {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-strong);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--c-ink);
+  font-weight: 600;
+  font-size: 13px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: var(--c-surface-muted);
+  border-color: var(--c-text-faint);
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-select {
+  border: 1px solid var(--c-border-strong);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ============================================================
+   Responsive view helpers
+   ============================================================ */
+
+.desktop-only {
+  display: block;
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .page {
+    gap: 14px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .page-header h1,
+  .page-header h2 {
+    font-size: 20px;
+  }
+
+  .card {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .desktop-only {
+    display: none !important;
+  }
+
+  .mobile-only {
+    display: block !important;
+  }
+
+  .pagination-footer {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .pagination-controls {
+    justify-content: center;
+  }
+}

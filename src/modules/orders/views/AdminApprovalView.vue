@@ -5,6 +5,7 @@ import { fetchOrdersPaginated, updateOrder } from "../services/orderService";
 import { fetchDrivers } from "../../auth/services/profileService";
 import type { Profile } from "../../auth/types";
 import OrderStatusBadge from "../components/OrderStatusBadge.vue";
+import { formatDateTime as formatDate } from "../../shared/utils/format";
 
 const pendingOrders = ref<Order[]>([]);
 const drivers = ref<Profile[]>([]);
@@ -21,8 +22,6 @@ const driverMap = computed(() => {
   drivers.value.forEach(d => map.set(d.id, d.name ?? d.id));
   return map;
 });
-
-const formatDate = (v: string | null) => v ? new Date(v).toLocaleString() : "-";
 
 const loadData = async () => {
   loading.value = true;
@@ -87,13 +86,13 @@ onMounted(loadData);
 </script>
 
 <template>
-  <div class="dashboard">
-    <header class="section-header">
+  <div class="page">
+    <header class="page-header">
       <div>
         <h2>Persetujuan Supir</h2>
         <p>Approve atau reject pengambilan pesanan oleh supir.</p>
       </div>
-      <div class="pending-count" v-if="pendingOrders.length > 0">
+      <div class="page-header-actions pending-count" v-if="pendingOrders.length > 0">
         <span class="count-badge">{{ pendingOrders.length }}</span>
         <span>menunggu persetujuan</span>
       </div>
@@ -193,12 +192,6 @@ onMounted(loadData);
 </template>
 
 <style scoped>
-.dashboard { display: flex; flex-direction: column; gap: 20px; }
-
-.section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-.section-header h2 { margin: 0; font-size: 22px; }
-.section-header p { margin: 6px 0 0; color: #64748b; }
-
 .pending-count {
   display: flex;
   align-items: center;
@@ -353,7 +346,6 @@ onMounted(loadData);
 @keyframes slideUp { from { transform: translateY(12px) scale(.98); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
 
 @media (max-width: 768px) {
-  .section-header { flex-direction: column; align-items: flex-start; }
   .ac-info-grid { grid-template-columns: 1fr; }
   .ac-footer { flex-direction: column; }
   .modal-content { width: min(360px, 92%); padding: 20px; }

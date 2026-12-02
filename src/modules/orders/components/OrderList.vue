@@ -3,20 +3,13 @@ import { RouterLink } from "vue-router";
 import OrderStatusBadge from "./OrderStatusBadge.vue";
 import MobileOrderList from "./MobileOrderList.vue";
 import type { Order } from "../types";
+import { formatDateTime as formatDate } from "../../shared/utils/format";
 
 defineProps<{
   orders: Order[];
   emptyText?: string;
   title?: string;
 }>();
-
-const formatDate = (value: string | null) => {
-  if (!value) {
-    return "-";
-  }
-
-  return new Date(value).toLocaleString();
-};
 </script>
 
 <template>
@@ -70,14 +63,6 @@ const formatDate = (value: string | null) => {
 </template>
 
 <style scoped>
-.card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
-}
-
 .card-header h2 {
   margin: 0;
   font-size: 20px;
@@ -166,23 +151,5 @@ const formatDate = (value: string | null) => {
 .btn-detail:hover {
   background: #dbeafe;
   color: #1e40af;
-}
-
-/* Responsiveness helper styles */
-.desktop-only {
-  display: block;
-}
-
-.mobile-only {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .desktop-only {
-    display: none;
-  }
-  .mobile-only {
-    display: block;
-  }
 }
 </style>

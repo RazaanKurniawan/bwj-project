@@ -8,6 +8,7 @@ import { fetchDrivers } from "../../auth/services/profileService";
 import type { Profile } from "../../auth/types";
 import CustomSelect from "../../shared/components/CustomSelect.vue";
 import { formatRupiah, calculateOrderTotal } from "../utils/pricing";
+import { formatDateTime as formatDate } from "../../shared/utils/format";
 import { useAuthStore } from "../../auth/stores/authStore";
 
 const orders = ref<Order[]>([]);
@@ -44,8 +45,6 @@ const approving = ref(false);
 const showTolakModal = ref(false);
 const tolakTarget = ref<Order | null>(null);
 const tolaking = ref(false);
-
-const formatDate = (v: string | null) => v ? new Date(v).toLocaleString() : "-";
 
 const tableFilters = reactive({
   customerName: "", address: "", volume: "", scheduleAt: "", driverName: ""
@@ -201,8 +200,8 @@ onMounted(loadData);
 </script>
 
 <template>
-  <div class="dashboard">
-    <header class="section-header">
+  <div class="page">
+    <header class="page-header">
       <div>
         <h2>Manajemen Pesanan</h2>
         <p>Kelola semua pesanan, status, dan penugasan supir.</p>
@@ -505,26 +504,8 @@ onMounted(loadData);
 </template>
 
 <style scoped>
-.dashboard { display: flex; flex-direction: column; gap: 20px; }
-.section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-.section-header h2 { margin: 0; font-size: 22px; }
-.section-header p { margin: 6px 0 0; color: #64748b; }
-.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 12px 28px rgba(15,23,42,.08); }
-.table-responsive { width: 100%; overflow-x: auto; border-radius: 8px; background: #fff; }
-.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-.data-table th { background: #ffffff; color: #1e293b; font-weight: 700; padding: 16px; border-bottom: 2px solid #f1f5f9; font-size: 13px; white-space: nowrap; }
-.filter-row th { padding: 8px 16px; border-bottom: 2px solid #f1f5f9; }
-.filter-row input { width: 100%; min-width: 140px; padding: 8px 12px; font-size: 12px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none; transition: border-color .2s; box-sizing: border-box; background-color: #fff; cursor: pointer; }
-.filter-row input:focus { border-color: #4f46e5; }
 .csel-filter-width { min-width: 140px; }
-.data-table td { padding: 16px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; background: #ffffff; white-space: nowrap; }
-.data-table tr:last-child td { border-bottom: none; }
-.data-table tr:hover td { background: #f8fafc; }
-.cell-bold { font-weight: 600; color: #4f46e5; }
-.cell-muted { color: #64748b; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cell-date { color: #475569; font-size: 13px; white-space: nowrap; }
-.cell-created { color: #94a3b8; font-size: 12px; }
-.cell-price { color: #16a34a; font-weight: 600; white-space: nowrap; }
+.cell-created { color: var(--c-text-faint); font-size: 12px; }
 .cell-actions-group { vertical-align: middle; min-width: 160px; }
 
 /* Action buttons */
@@ -545,14 +526,6 @@ onMounted(loadData);
 .label-selesai  { background: #f0fdf4; color: #166534; }
 .label-batal    { background: #fef2f2; color: #dc2626; }
 
-/* Pagination */
-.pagination-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; font-size: 13px; color: #64748b; border-top: 1px solid #f1f5f9; margin-top: 8px; flex-wrap: wrap; gap: 12px; }
-.pagination-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.btn-page { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 12px; cursor: pointer; color: #0f172a; font-weight: 600; transition: all .2s; font-size: 13px; }
-.btn-page:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
-.btn-page:disabled { opacity: 0.5; cursor: not-allowed; }
-.page-select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 13px; outline: none; cursor: pointer; }
-
 .btn-outline { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; font-weight: 600; color: #0f172a; cursor: pointer; font-size: 13px; transition: all .2s; }
 .btn-outline:hover { background: #f8fafc; }
 .btn-danger { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 600; background: #dc2626; color: #fff; cursor: pointer; font-size: 13px; transition: background .2s; }
@@ -565,10 +538,9 @@ onMounted(loadData);
 .btn-approve-primary:hover { background: #15803d; }
 .btn-approve-primary:disabled { opacity: .7; cursor: wait; }
 
-.error { color: #dc2626; margin: 4px 0; }
-.success { color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; }
-.info { color: #64748b; }
-.empty-table-cell { text-align: center; padding: 48px 16px !important; color: #64748b; font-style: italic; background: #ffffff !important; }
+.error { color: var(--c-danger); margin: 4px 0; }
+.success { color: var(--c-success); background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; }
+.info { color: var(--c-text-soft); }
 
 /* Modal */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; animation: fadeIn .2s ease-out; }
@@ -586,22 +558,10 @@ onMounted(loadData);
 
 /* Mobile responsive */
 @media (max-width: 768px) {
-  .dashboard { gap: 14px; }
-  .section-header { flex-direction: column; align-items: flex-start; }
-  .section-header h2 { font-size: 20px; }
-  .card { padding: 12px; border-radius: 14px; }
-  .desktop-only { display: none !important; }
-  .mobile-only { display: block !important; }
-  .pagination-footer { flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-  .pagination-controls { justify-content: center; flex-wrap: wrap; }
   .modal-content { width: min(360px, 92%); padding: 20px; border-radius: 20px; }
   .modal-actions { flex-direction: column-reverse; }
   .modal-actions button { width: 100%; padding: 12px; font-size: 14px; border-radius: 12px; text-align: center; justify-content: center; }
 }
-
-/* Desktop/Mobile helpers */
-.desktop-only { display: block; }
-.mobile-only { display: none; }
 
 /* Mobile Filters */
 .mobile-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }

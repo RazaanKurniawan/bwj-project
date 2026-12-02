@@ -11,6 +11,7 @@ import { useAuthStore } from "../../auth/stores/authStore";
 import CustomSelect from "../../shared/components/CustomSelect.vue";
 import { useRoute, useRouter } from "vue-router";
 import { formatRupiah, calculateOrderTotal } from "../utils/pricing";
+import { formatDateTime } from "../../shared/utils/format";
 
 const route = useRoute();
 const router = useRouter();
@@ -151,7 +152,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="dashboard">
+  <div class="page">
+    <header class="page-header">
+      <div>
+        <h2>Pesanan Saya</h2>
+        <p>Pantau pesanan aktif, riwayat, dan buat pesanan baru.</p>
+      </div>
+    </header>
+
     <div class="main-tabs-wrapper">
       <button 
         class="main-tab-btn" 
@@ -252,7 +260,7 @@ onMounted(async () => {
                     <td class="cell-muted" :title="order.address">{{ order.address }}</td>
                     <td>{{ order.volume }}</td>
                     <td class="cell-price">{{ formatRupiah(calculateOrderTotal(order.volume, order.customer_lat, order.customer_lng)) }}</td>
-                    <td class="cell-date">{{ order.schedule_at ? new Date(order.schedule_at).toLocaleString() : '-' }}</td>
+                    <td class="cell-date">{{ formatDateTime(order.schedule_at) }}</td>
                     <td>
                       <div style="font-weight: 600; font-size: 13px;">
                         {{ order.payment_method === 'transfer' ? '🏦 Transfer' : '💵 Cash' }}
@@ -320,14 +328,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.dashboard {
-  max-width: 900px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 .main-tabs-wrapper {
   display: flex;
   gap: 12px;
@@ -534,42 +534,11 @@ onMounted(async () => {
   to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* Card */
-.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 12px 28px rgba(15,23,42,.08); }
+/* Table additions not covered by the shared stylesheet */
+.table-responsive { margin-top: 16px; }
 
-/* Table Styles */
-.table-responsive { width: 100%; overflow-x: auto; border-radius: 8px; background: #fff; margin-top: 16px;}
-.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-.data-table th { background: #ffffff; color: #1e293b; font-weight: 700; padding: 16px 16px; border-bottom: 2px solid #f1f5f9; font-size: 13px; white-space: nowrap; }
-.filter-row th { padding: 8px 16px; border-bottom: 2px solid #f1f5f9; }
-.filter-row input, .filter-select { width: 100%; padding: 8px 12px; font-size: 12px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none; transition: border-color .2s; }
-.filter-row input:focus, .filter-select:focus { border-color: #4f46e5; }
-.data-table td { padding: 16px 16px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; background: #ffffff; }
-.data-table tr:last-child td { border-bottom: none; }
-.data-table tr:hover td { background: #f8fafc; }
-.cell-bold { font-weight: 600; color: #4f46e5; }
-.cell-muted { color: #64748b; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cell-date { color: #475569; font-size: 13px; white-space: nowrap; }
-.cell-price { color: #16a34a; font-weight: 600; white-space: nowrap; }
-
-.btn-detail { display: inline-block; color: #1d4ed8; font-weight: 600; text-decoration: none; background: #eff6ff; padding: 6px 12px; border-radius: 8px; transition: all 0.2s ease; }
-.btn-detail:hover { background: #dbeafe; color: #1e40af; }
-
-/* Pagination styling */
-.pagination-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; font-size: 13px; color: #64748b; border-top: 1px solid #f1f5f9; margin-top: 8px; flex-wrap: wrap; gap: 12px; }
-.pagination-controls { display: flex; align-items: center; gap: 12px; }
-.btn-page { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 12px; cursor: pointer; color: #0f172a; font-weight: 600; transition: all .2s; }
-.btn-page:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
-.btn-page:disabled { opacity: 0.5; cursor: not-allowed; }
-.page-select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 13px; outline: none; cursor: pointer; }
-
-.empty-table-cell {
-  text-align: center;
-  padding: 48px 16px !important;
-  color: #64748b;
-  font-style: italic;
-  background: #ffffff !important;
-}
+.btn-detail { display: inline-block; color: var(--c-info); font-weight: 600; text-decoration: none; background: #eff6ff; padding: 6px 12px; border-radius: var(--r-sm); transition: background 0.2s ease, color 0.2s ease; }
+.btn-detail:hover { background: var(--c-info-soft); color: #1e40af; }
 
 /* ─── Desktop/Mobile view toggles ─── */
 .desktop-view {
@@ -603,10 +572,6 @@ onMounted(async () => {
 
 /* ─── Mobile responsive ─── */
 @media (max-width: 768px) {
-  .dashboard {
-    gap: 14px;
-  }
-
   .desktop-view {
     display: none !important;
   }
@@ -661,12 +626,12 @@ onMounted(async () => {
 }
 
 .text-success {
-  color: #16a34a;
+  color: var(--c-success);
 }
 .text-warning {
-  color: #d97706;
+  color: var(--c-warning);
 }
 .text-danger {
-  color: #dc2626;
+  color: var(--c-danger);
 }
 </style>

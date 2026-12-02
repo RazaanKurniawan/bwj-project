@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import OrderMap from "../components/OrderMap.vue";
 import OrderStatusBadge from "../components/OrderStatusBadge.vue";
 import type { Order } from "../types";
@@ -8,9 +8,11 @@ import { fetchOrderById, submitReview, updateOrderStatus, uploadPaymentProof } f
 import { fetchProfile } from "../../auth/services/profileService";
 import type { Profile } from "../../auth/types";
 import { useAuthStore } from "../../auth/stores/authStore";
-import { formatRupiah, getPricePerTank, calculateDistance, calculateOrderTotal } from "../utils/pricing";
+import { formatRupiah, getPricePerTank, calculateDeliveryFee, calculateOrderTotal } from "../utils/pricing";
+import { formatDateTime } from "../../shared/utils/format";
 
 const route = useRoute();
+const router = useRouter();
 const { profile } = useAuthStore();
 const order = ref<Order | null>(null);
 const driverProfile = ref<Profile | null>(null);
@@ -122,22 +124,22 @@ const getWaLink = (phone: string) => {
   return `https://wa.me/${cleanPhone}`;
 };
 
-const DEPOT_LAT = -6.432513175969628;
-const DEPOT_LNG = 106.88722928789123;
-
 const getDeliveryFee = (orderObj: Order) => {
-  if (orderObj.customer_lat && orderObj.customer_lng) {
-    const dist = calculateDistance(DEPOT_LAT, DEPOT_LNG, orderObj.customer_lat, orderObj.customer_lng);
-    return Math.round(dist * 5000);
-  }
-  return 0;
+  return calculateDeliveryFee(orderObj.customer_lat, orderObj.customer_lng);
 };
 
 onMounted(loadOrder);
 </script>
 
 <template>
-  <div class="detail">
+  <div class="page">
+    <button type="button" class="btn-back" @click="router.back()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6" />
+      </svg>
+      Kembali
+    </button>
+
     <p v-if="loading" class="info">Memuat detail pesanan...</p>
     <p v-else-if="errorMsg" class="error">{{ errorMsg }}</p>
 
@@ -182,7 +184,7 @@ onMounted(loadOrder);
         </div>
         <div>
           <span class="label">Jadwal</span>
-          <span class="value">{{ order.schedule_at ? new Date(order.schedule_at).toLocaleString() : '-' }}</span>
+          <span class="value">{{ formatDateTime(order.schedule_at) }}</span>
         </div>
         <div>
           <span class="label">Catatan</span>
@@ -361,9 +363,25 @@ onMounted(loadOrder);
 </template>
 
 <style scoped>
-.detail {
-  display: grid;
-  gap: 20px;
+.btn-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-back:hover {
+  background: var(--c-surface-muted);
+  border-color: var(--c-text-faint);
 }
 
 /* ─── Driver Contact Card ─── */
@@ -485,14 +503,6 @@ onMounted(loadOrder);
   color: #94a3b8;
   font-size: 13px;
   margin: 0;
-}
-
-.card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
 }
 
 .card-header {

@@ -340,19 +340,16 @@ onUnmounted(() => {
 
 <style scoped>
 /* ─── Variables ─── */
-:root {
+.app-shell {
   --sidebar-width-collapsed: 72px;
   --sidebar-width-expanded: 260px;
   --sidebar-icon-size: 22px;
   --sidebar-item-height: 48px;
-}
-
-.app-shell {
   display: flex;
   min-height: 100vh;
-  background: #f1f5f9;
-  color: #0f172a;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--c-surface-sunken);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
@@ -840,7 +837,8 @@ onUnmounted(() => {
   right: 0;
   background: #fff;
   border-top: 1px solid #e2e8f0;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) 12px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) 6px;
+  gap: 2px;
   z-index: 9999;
   box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
 }
@@ -854,7 +852,8 @@ onUnmounted(() => {
   color: #94a3b8;
   font-size: 11px;
   font-weight: 600;
-  padding: 8px 4px;
+  padding: 6px 2px;
+  min-width: 0;
   border-radius: 12px;
   transition: all 0.2s ease;
   position: relative;
@@ -874,8 +873,8 @@ onUnmounted(() => {
 }
 
 .bottom-nav-icon {
-  width: 44px;
-  height: 34px;
+  width: 38px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -886,7 +885,11 @@ onUnmounted(() => {
 .bottom-nav-label {
   letter-spacing: 0.02em;
   line-height: 1;
-  font-size: 11px;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 /* ─── Transitions ─── */

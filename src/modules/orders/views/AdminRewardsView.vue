@@ -8,8 +8,10 @@ import {
   type ClaimStatus,
 } from "../services/rewardService";
 import CustomSelect from "../../shared/components/CustomSelect.vue";
+import { formatDateTime, formatDateOnly } from "../../shared/utils/format";
 
 const loading = ref(true);
+const errorMsg = ref("");
 const claims = ref<AdminRewardClaim[]>([]);
 const filterStatus = ref<string>("all");
 const processing = ref<string | null>(null);
@@ -72,12 +74,13 @@ function openDetail(claim: AdminRewardClaim) {
 
 async function handleAction(claimId: string, status: ClaimStatus) {
   processing.value = claimId;
+  errorMsg.value = "";
   try {
     await updateClaimStatus(claimId, status, adminNotes.value || undefined);
     await loadData();
     showDetailModal.value = false;
   } catch (e) {
-    alert(e instanceof Error ? e.message : "Gagal update status.");
+    errorMsg.value = e instanceof Error ? e.message : "Gagal update status.";
   } finally {
     processing.value = null;
   }
@@ -98,34 +101,44 @@ onMounted(loadData);
 </script>
 
 <template>
-  <div class="ar-page">
-    <header class="ar-header">
+  <div class="page">
+    <header class="page-header">
       <div>
-        <h2>🎁 Kelola Klaim Hadiah</h2>
+        <h2>Kelola Klaim Hadiah</h2>
         <p>Verifikasi dan kelola klaim reward dari pelanggan</p>
       </div>
-      <button class="ar-refresh" @click="loadData" :disabled="loading">🔄 Refresh</button>
+      <div class="page-header-actions">
+        <button class="ar-refresh" @click="loadData" :disabled="loading">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+          Refresh
+        </button>
+      </div>
     </header>
+
+    <p v-if="errorMsg" class="error-banner">{{ errorMsg }}</p>
 
     <!-- Stats -->
     <div class="ar-stats">
-      <div class="stat-card" @click="filterStatus = 'all'">
+      <div class="stat-card" :class="{ active: filterStatus === 'all' }" @click="filterStatus = 'all'">
         <span class="stat-num">{{ stats.total }}</span>
         <span class="stat-lbl">Total Klaim</span>
       </div>
-      <div class="stat-card pending" @click="filterStatus = 'pending'">
+      <div class="stat-card pending" :class="{ active: filterStatus === 'pending' }" @click="filterStatus = 'pending'">
         <span class="stat-num">{{ stats.pending }}</span>
         <span class="stat-lbl">Menunggu</span>
       </div>
-      <div class="stat-card approved" @click="filterStatus = 'approved'">
+      <div class="stat-card approved" :class="{ active: filterStatus === 'approved' }" @click="filterStatus = 'approved'">
         <span class="stat-num">{{ stats.approved }}</span>
         <span class="stat-lbl">Disetujui</span>
       </div>
-      <div class="stat-card completed" @click="filterStatus = 'completed'">
+      <div class="stat-card completed" :class="{ active: filterStatus === 'completed' }" @click="filterStatus = 'completed'">
         <span class="stat-num">{{ stats.completed }}</span>
         <span class="stat-lbl">Selesai</span>
       </div>
-      <div class="stat-card rejected" @click="filterStatus = 'rejected'">
+      <div class="stat-card rejected" :class="{ active: filterStatus === 'rejected' }" @click="filterStatus = 'rejected'">
         <span class="stat-num">{{ stats.rejected }}</span>
         <span class="stat-lbl">Ditolak</span>
       </div>
@@ -177,7 +190,7 @@ onMounted(loadData);
             <td><span class="tier-badge" :class="getMilestone(c.milestoneId)?.tier ?? ''">{{ tierLabel(c.milestoneId) }}</span></td>
             <td class="text-center"><strong>{{ c.orderCountAtClaim }}</strong> tangki</td>
             <td class="text-center"><strong>{{ c.totalCompletedOrders }}</strong> tangki</td>
-            <td>{{ new Date(c.claimedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</td>
+            <td>{{ formatDateTime(c.claimedAt) }}</td>
             <td><span class="status-badge" :class="statusClass(c.status)">{{ statusLabel(c.status) }}</span></td>
             <td>
               <button class="btn-detail" @click="openDetail(c)">Detail</button>
@@ -200,7 +213,7 @@ onMounted(loadData);
           <span>{{ c.orderCountAtClaim }} tangki saat klaim</span>
           <span>Total: {{ c.totalCompletedOrders }}</span>
         </div>
-        <div class="card-date">{{ new Date(c.claimedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</div>
+        <div class="card-date">{{ formatDateOnly(c.claimedAt) }}</div>
       </div>
     </div>
 
@@ -238,7 +251,7 @@ onMounted(loadData);
           </div>
           <div class="detail-item">
             <label>Tanggal Klaim</label>
-            <span>{{ new Date(selectedClaim.claimedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</span>
+            <span>{{ formatDateTime(selectedClaim.claimedAt) }}</span>
           </div>
           <div class="detail-item">
             <label>Status</label>
@@ -270,13 +283,13 @@ onMounted(loadData);
           </button>
         </div>
         <div v-else-if="selectedClaim.status === 'approved'" class="modal-actions">
-          <button class="btn-primary flex-1" :disabled="processing !== null" @click="handleAction(selectedClaim!.id, 'completed')" style="padding: 13px; font-size: 14px; border-radius: 12px; background: #4f46e5; color: #fff; border: none; font-weight: 700; cursor: pointer;">
+          <button class="btn-complete" :disabled="processing !== null" @click="handleAction(selectedClaim!.id, 'completed')">
             {{ processing ? 'Memproses...' : '📦 Tandai Selesai' }}
           </button>
-          <p class="reviewed-info" v-if="selectedClaim.reviewedAt">Direview: {{ new Date(selectedClaim.reviewedAt).toLocaleDateString('id-ID') }}</p>
+          <p class="reviewed-info" v-if="selectedClaim.reviewedAt">Direview: {{ formatDateOnly(selectedClaim.reviewedAt) }}</p>
         </div>
         <div v-else class="modal-actions">
-          <p class="reviewed-info" v-if="selectedClaim.reviewedAt">Direview: {{ new Date(selectedClaim.reviewedAt).toLocaleDateString('id-ID') }}</p>
+          <p class="reviewed-info" v-if="selectedClaim.reviewedAt">Direview: {{ formatDateOnly(selectedClaim.reviewedAt) }}</p>
         </div>
       </div>
     </div>
@@ -284,17 +297,16 @@ onMounted(loadData);
 </template>
 
 <style scoped>
-.ar-page { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-.ar-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-.ar-header h2 { margin: 0; font-size: 22px; font-weight: 800; color: #0f172a; }
-.ar-header p { margin: 4px 0 0; color: #64748b; font-size: 14px; }
-.ar-refresh { border: 1px solid #e2e8f0; background: #fff; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; }
-.ar-refresh:hover { background: #f8fafc; border-color: #cbd5e1; }
+.error-banner { color: var(--c-danger); background: #fef2f2; border: 1px solid #fecaca; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 500; margin: 0; }
+
+.ar-refresh { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--c-border-strong); border-radius: 10px; background: #fff; color: var(--c-ink); font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+.ar-refresh:hover { background: #f8fafc; border-color: #94a3b8; }
 .ar-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.ar-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.ar-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
 .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 4px; }
 .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15,23,42,0.08); }
+.stat-card.active { box-shadow: 0 0 0 2px var(--c-ink); transform: translateY(-1px); }
 .stat-num { font-size: 32px; font-weight: 800; color: #0f172a; }
 .stat-lbl { font-size: 13px; color: #64748b; font-weight: 600; }
 .stat-card.pending { border-color: #fbbf24; background: linear-gradient(135deg, #fffbeb, #fef3c7); }
@@ -390,12 +402,17 @@ onMounted(loadData);
 .btn-reject { flex: 1; min-width: 140px; padding: 13px 20px; border: none; border-radius: 12px; background: #dc2626; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; transition: opacity 0.2s; }
 .btn-reject:hover { opacity: 0.9; }
 .btn-reject:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-complete { flex: 1; padding: 13px 20px; font-size: 14px; border-radius: 12px; background: #4f46e5; color: #fff; border: none; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
+.btn-complete:hover { opacity: 0.9; }
+.btn-complete:disabled { opacity: 0.5; cursor: not-allowed; }
 .reviewed-info { width: 100%; text-align: center; font-size: 12px; color: #94a3b8; margin-top: 4px; }
 
 @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
 @media (max-width: 768px) {
+  .ar-refresh { width: 100%; justify-content: center; }
   .ar-stats { grid-template-columns: repeat(2, 1fr); }
+  .ar-stats .stat-card:first-child { grid-column: 1 / -1; }
   .stat-card { padding: 14px; }
   .stat-num { font-size: 24px; }
   .ar-table-wrap { display: none; }

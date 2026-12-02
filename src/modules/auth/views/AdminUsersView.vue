@@ -176,13 +176,15 @@ onMounted(loadProfiles);
 </script>
 
 <template>
-  <div class="users-page">
+  <div class="page">
     <header class="page-header">
       <div>
         <h2>Manajemen User</h2>
         <p>Buat, edit, dan hapus user.</p>
       </div>
-      <button class="btn-primary" @click="openCreate">+ Tambah User</button>
+      <div class="page-header-actions">
+        <button class="btn-primary" @click="openCreate">+ Tambah User</button>
+      </div>
     </header>
 
     <p v-if="successMsg" class="success">{{ successMsg }}</p>
@@ -339,30 +341,6 @@ onMounted(loadProfiles);
 </template>
 
 <style scoped>
-.users-page { display: flex; flex-direction: column; gap: 20px; }
-.page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-.page-header h2 { margin: 0; font-size: 22px; }
-.page-header p { margin: 6px 0 0; color: #64748b; }
-.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 12px 28px rgba(15,23,42,.08); }
-.table-responsive { width: 100%; overflow-x: auto; border-radius: 8px; background: #fff; }
-.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-.data-table th { background: #ffffff; color: #1e293b; font-weight: 700; padding: 16px 16px; border-bottom: 2px solid #f1f5f9; font-size: 13px; white-space: nowrap; }
-.data-table td { padding: 16px 16px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; background: #ffffff; white-space: nowrap; }
-.data-table tr:last-child td { border-bottom: none; }
-.data-table tr:hover td { background: #f8fafc; }
-.filter-row th { padding: 8px 16px; border-bottom: 2px solid #f1f5f9; }
-.filter-row input, .filter-select { width: 100%; min-width: 140px; padding: 8px 12px; font-size: 12px; border-radius: 8px; border: 1px solid #e2e8f0; outline: none; transition: border-color .2s; }
-.filter-row input:focus, .filter-select:focus { border-color: #4f46e5; }
-
-/* Pagination styling */
-.pagination-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; font-size: 13px; color: #64748b; border-top: 1px solid #f1f5f9; margin-top: 8px; flex-wrap: wrap; gap: 12px; }
-.pagination-controls { display: flex; align-items: center; gap: 12px; }
-.btn-page { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 12px; cursor: pointer; color: #0f172a; font-weight: 600; transition: all .2s; }
-.btn-page:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
-.btn-page:disabled { opacity: 0.5; cursor: not-allowed; }
-.page-select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 13px; outline: none; cursor: pointer; }
-
-.cell-bold { font-weight: 600; color: #4f46e5; }
 .cell-actions { display: flex; gap: 6px; }
 .role-badge { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .role-customer { background: #dbeafe; color: #1d4ed8; }
@@ -377,10 +355,10 @@ onMounted(loadProfiles);
 .btn-danger:hover { background: #b91c1c; }
 .btn-danger:disabled { opacity: .7; cursor: wait; }
 .btn-sm { padding: 6px 10px; font-size: 12px; }
-.empty { color: #64748b; padding: 20px 0; }
-.error { color: #dc2626; margin: 4px 0; }
-.success { color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; }
-.info { color: #64748b; }
+.empty { color: var(--c-text-soft); padding: 20px 0; }
+.error { color: var(--c-danger); margin: 4px 0; }
+.success { color: var(--c-success); background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; }
+.info { color: var(--c-text-soft); }
 /* Modal */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; animation: fadeIn .2s ease-out; }
 .modal-content { background: #fff; border-radius: 16px; width: min(480px, 90%); padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,.1); animation: slideUp .25s cubic-bezier(.16,1,.3,1); }
@@ -396,33 +374,13 @@ onMounted(loadProfiles);
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideUp { from { transform: translateY(12px) scale(.98); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
 
-.empty-table-cell {
-  text-align: center;
-  padding: 48px 16px !important;
-  color: #64748b;
-  font-style: italic;
-  background: #ffffff !important;
-}
-
 /* ─── Mobile responsive ─── */
 @media (max-width: 768px) {
-  .users-page { gap: 14px; }
-  .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .page-header h2 { font-size: 20px; }
   .btn-primary { width: 100%; text-align: center; justify-content: center; padding: 12px 16px; font-size: 14px; border-radius: 12px; }
-  .card { padding: 12px; border-radius: 14px; }
-  .desktop-only { display: none !important; }
-  .mobile-only { display: block !important; }
-  .pagination-footer { flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-  .pagination-controls { flex-wrap: wrap; justify-content: center; }
   .modal-content { width: min(360px, 92%); padding: 20px; border-radius: 20px; }
   .modal-actions { flex-direction: column-reverse; }
   .modal-actions button { width: 100%; padding: 12px; font-size: 14px; border-radius: 12px; text-align: center; justify-content: center; }
 }
-
-/* ─── Desktop/Mobile helpers ─── */
-.desktop-only { display: block; }
-.mobile-only { display: none; }
 
 /* ─── Mobile Filters ─── */
 .mobile-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }

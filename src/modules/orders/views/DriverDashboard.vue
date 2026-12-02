@@ -14,6 +14,8 @@ import {
 import OrderStatusBadge from "../components/OrderStatusBadge.vue";
 import CustomSelect from "../../shared/components/CustomSelect.vue";
 import { useAuthStore } from "../../auth/stores/authStore";
+import { formatDateTime as formatDate } from "../../shared/utils/format";
+import { formatRupiah, getPricePerTank as getPrice } from "../utils/pricing";
 
 const authStore = useAuthStore();
 const activeAssigned = ref<Order[]>([]);
@@ -105,21 +107,6 @@ const limitOptions = [{ label: "5", value: 5 }, { label: "10", value: 10 }, { la
 const hasActiveOrder = computed(() => {
   return activeAssigned.value.length > 0;
 });
-
-const formatDate = (value: string | null) => {
-  if (!value) {
-    return "-";
-  }
-  return new Date(value).toLocaleString();
-};
-
-const formatRupiah = (num: number) => {
-  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(num);
-};
-
-const getPrice = (volume: string) => {
-  return volume === 'Air Minum' ? 90000 : 100000;
-};
 
 const fetchPaginatedData = async () => {
   const user = authStore.user.value;
@@ -347,8 +334,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="dashboard">
-    <header class="section-header">
+  <div class="page">
+    <header class="page-header">
       <div>
         <h2>Dashboard Supir</h2>
         <p>Ambil pesanan dan kirim lokasi real-time.</p>
@@ -864,12 +851,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.dashboard {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 .tabs-wrapper {
   display: flex;
   justify-content: space-between;
@@ -948,24 +929,6 @@ onBeforeUnmount(() => {
 .tab-btn:not(.active) .tab-count {
   background: #e2e8f0;
   color: #475569;
-}
-
-.section-header h2 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.section-header p {
-  margin: 6px 0 0;
-  color: #64748b;
-}
-
-.card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
 }
 
 .card-header h3 {
@@ -1304,22 +1267,7 @@ onBeforeUnmount(() => {
 }
 
 /* ========= RESPONSIVE HELPERS ========= */
-.desktop-only {
-  display: block;
-}
-
-.mobile-only {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .desktop-only {
-    display: none;
-  }
-  .mobile-only {
-    display: block;
-  }
-  
+@media (max-width: 768px) {
   .pagination-footer {
     flex-direction: column;
     align-items: center;

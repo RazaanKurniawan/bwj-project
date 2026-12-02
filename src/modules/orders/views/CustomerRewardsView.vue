@@ -11,6 +11,7 @@ import {
   type RewardMilestone,
   type RewardClaim,
 } from "../services/rewardService";
+import { formatDateTime, formatDateOnly } from "../../shared/utils/format";
 
 const authStore = useAuthStore();
 const userId = computed(() => authStore.user.value?.id ?? null);
@@ -27,6 +28,7 @@ const showSuccessModal = ref(false);
 const showDetailModal = ref(false);
 const claimedRewardName = ref("");
 const claiming = ref(false);
+const errorMsg = ref("");
 const selectedClaim = ref<RewardClaim | null>(null);
 
 function openDetailModal(claim: RewardClaim) {
@@ -102,13 +104,14 @@ function getTierBg(tier: string): string {
 async function handleClaim(milestone: RewardMilestone) {
   if (!userId.value || claiming.value) return;
   claiming.value = true;
+  errorMsg.value = "";
   try {
     rewardData.value = await claimReward(userId.value, milestone);
     claimedRewardName.value = `${milestone.emoji} ${milestone.name}`;
     showClaimModal.value = false;
     showSuccessModal.value = true;
   } catch (e) {
-    alert(e instanceof Error ? e.message : "Gagal klaim hadiah.");
+    errorMsg.value = e instanceof Error ? e.message : "Gagal klaim hadiah.";
   } finally {
     claiming.value = false;
   }
@@ -117,19 +120,16 @@ async function handleClaim(milestone: RewardMilestone) {
 watch(
   userId,
   async (newUid) => {
-    console.log("CustomerRewardsView watcher triggered, userId:", newUid);
     if (newUid) {
       loading.value = true;
       try {
         rewardData.value = await syncRewardData(newUid);
-        console.log("CustomerRewardsView sync success:", rewardData.value);
       } catch (err) {
         console.error("Failed to sync reward data:", err);
       } finally {
         loading.value = false;
       }
     } else {
-      console.log("CustomerRewardsView watcher: userId is null");
       rewardData.value = {
         accumulatedOrders: 0,
         totalCompletedOrders: 0,
@@ -148,6 +148,8 @@ onMounted(async () => {
 
 <template>
   <div class="rewards-page">
+    <p v-if="errorMsg" class="error-banner">{{ errorMsg }}</p>
+
     <div v-if="loading" class="loading-state">
       <div class="spinner"></div>
       <p>Memuat data hadiah...</p>
@@ -246,7 +248,7 @@ onMounted(async () => {
             <div class="history-icon">🏆</div>
             <div class="history-info">
               <span class="history-name">{{ claim.milestoneName }}</span>
-              <span class="history-date">{{ new Date(claim.claimedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</span>
+              <span class="history-date">{{ formatDateOnly(claim.claimedAt) }}</span>
             </div>
             <div class="history-status" :class="getStatusClass(claim.status ?? 'pending')">
               {{ getStatusLabel(claim.status ?? 'pending') }}
@@ -305,7 +307,7 @@ onMounted(async () => {
             </div>
             <div class="detail-row">
               <span class="detail-label">Tanggal Klaim:</span>
-              <span class="detail-value">{{ new Date(selectedClaim.claimedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</span>
+              <span class="detail-value">{{ formatDateTime(selectedClaim.claimedAt) }}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Status:</span>
@@ -315,7 +317,7 @@ onMounted(async () => {
             </div>
             <div class="detail-row" v-if="selectedClaim.reviewedAt">
               <span class="detail-label">Tgl Diulas:</span>
-              <span class="detail-value">{{ new Date(selectedClaim.reviewedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</span>
+              <span class="detail-value">{{ formatDateTime(selectedClaim.reviewedAt) }}</span>
             </div>
             
             <div class="detail-notes-section" v-if="selectedClaim.adminNotes">
@@ -338,6 +340,17 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+.error-banner {
+  color: var(--c-danger);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
 }
 
 /* Loading */

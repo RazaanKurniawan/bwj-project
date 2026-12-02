@@ -3,18 +3,12 @@ import { RouterLink } from "vue-router";
 import OrderStatusBadge from "./OrderStatusBadge.vue";
 import type { Order } from "../types";
 import { formatRupiah, calculateOrderTotal } from "../utils/pricing";
+import { formatDateTime as formatDate } from "../../shared/utils/format";
 
 defineProps<{
   orders: Order[];
   emptyText?: string;
 }>();
-
-const formatDate = (value: string | null) => {
-  if (!value) {
-    return "-";
-  }
-  return new Date(value).toLocaleString();
-};
 </script>
 
 <template>

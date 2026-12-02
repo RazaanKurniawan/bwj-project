@@ -89,12 +89,14 @@ const handleSave = async () => {
 
 <template>
   <div class="profile-container">
-    <div class="profile-header">
-      <h2 class="page-title">Edit Profile</h2>
-      <p class="page-subtitle">Perbarui informasi akun Anda.</p>
-    </div>
+    <header class="page-header">
+      <div>
+        <h2>Edit Profile</h2>
+        <p>Perbarui informasi akun Anda.</p>
+      </div>
+    </header>
 
-    <div class="profile-content">
+    <div class="profile-content card">
       <div v-if="message.text" class="alert" :class="message.type">
         {{ message.text }}
       </div>
@@ -140,33 +142,22 @@ const handleSave = async () => {
 
 <style scoped>
 .profile-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   max-width: 600px;
   margin: 0 auto;
-  padding: 24px 0;
-}
-
-.profile-header {
-  margin-bottom: 24px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 8px;
-}
-
-.page-subtitle {
-  color: #64748b;
-  margin: 0;
-  font-size: 15px;
+  width: 100%;
 }
 
 .profile-content {
-  background: #fff;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  padding: 28px;
+}
+
+@media (max-width: 768px) {
+  .profile-content {
+    padding: 18px;
+  }
 }
 
 .alert {
